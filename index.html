@@ -1,0 +1,446 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BLCC COMMUNITY AI BOT</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            user-select: none;
+        }
+
+        body, html {
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            background-color: #0b0f19;
+        }
+
+        /* Fullscreen Game Container */
+        #game-container {
+            display: none;
+            width: 100%;
+            height: 100%;
+            position: absolute;
+            top: 0;
+            left: 0;
+            z-index: 1;
+        }
+
+        iframe {
+            width: 100%;
+            height: 100%;
+            border: none;
+        }
+
+        /* Login Screen Style (Premium Dark Glassmorphism) */
+        #login-screen {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background: radial-gradient(circle at center, #1a233a 0%, #0b0f19 100%);
+            z-index: 9999;
+            padding: 20px;
+        }
+
+        .login-card {
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 24px;
+            padding: 40px 30px;
+            width: 100%;
+            max-width: 400px;
+            text-align: center;
+            backdrop-filter: blur(20px);
+            box-shadow: 0 20px 50px rgba(0,0,0,0.4);
+        }
+
+        .login-card h2 {
+            color: #fff;
+            font-size: 24px;
+            margin-bottom: 8px;
+            letter-spacing: 1px;
+            font-weight: 700;
+        }
+
+        .login-card p {
+            color: #8a99ad;
+            font-size: 13px;
+            margin-bottom: 30px;
+        }
+
+        .input-group {
+            position: relative;
+            margin-bottom: 25px;
+        }
+
+        .input-group input {
+            width: 100%;
+            padding: 16px 20px;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 12px;
+            color: #fff;
+            font-size: 15px;
+            outline: none;
+            transition: all 0.3s ease;
+            text-align: center;
+            letter-spacing: 1px;
+        }
+
+        .input-group input:focus {
+            border-color: #4f46e5;
+            box-shadow: 0 0 15px rgba(79, 70, 229, 0.3);
+            background: rgba(255, 255, 255, 0.08);
+        }
+
+        .login-btn {
+            width: 100%;
+            padding: 16px;
+            background: linear-gradient(135deg, #4f46e5 0%, #7c3aed 100%);
+            border: none;
+            border-radius: 12px;
+            color: white;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(124, 58, 237, 0.4);
+        }
+
+        .login-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(124, 58, 237, 0.6);
+        }
+
+        .error-msg {
+            color: #ef4444;
+            font-size: 13px;
+            margin-top: 15px;
+            display: none;
+        }
+
+        /* Floating Overlay Panel Style */
+        #floating-panel {
+            display: none;
+            position: absolute;
+            top: 15%;
+            left: 5%;
+            width: 190px;
+            background: rgba(15, 22, 42, 0.9);
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            border-radius: 16px;
+            backdrop-filter: blur(12px);
+            z-index: 10000;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+            cursor: move;
+            touch-action: none;
+            overflow: hidden;
+            border-left: 4px solid #7c3aed;
+        }
+
+        .panel-header {
+            background: rgba(255, 255, 255, 0.04);
+            padding: 12px 10px;
+            text-align: center;
+            font-size: 12px;
+            font-weight: bold;
+            color: #e2e8f0;
+            letter-spacing: 0.5px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+        }
+
+        .panel-body {
+            padding: 15px;
+            text-align: center;
+            position: relative;
+        }
+
+        .timer-box {
+            font-size: 13px;
+            color: #cbd5e1;
+            margin-bottom: 12px;
+            font-weight: 500;
+        }
+
+        #timer {
+            font-weight: 700;
+            color: #38bdf8;
+            font-size: 16px;
+        }
+
+        .pred-title {
+            font-size: 11px;
+            color: #64748b;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 5px;
+        }
+
+        #prediction-container {
+            position: relative;
+            min-height: 40px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+            border-radius: 6px;
+            background: rgba(255, 255, 255, 0.02);
+        }
+
+        #prediction-text {
+            font-size: 24px;
+            font-weight: 900;
+            letter-spacing: 1.5px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 2;
+        }
+
+        .scanning-text {
+            color: #a855f7 !important;
+            font-size: 16px !important;
+            font-weight: 700 !important;
+            letter-spacing: 1px !important;
+            text-shadow: 0 0 10px rgba(168, 85, 247, 0.5);
+            animation: textPulse 0.8s infinite alternate;
+        }
+
+        /* Prediction Text Colors & Glow */
+        .color-big {
+            color: #10b981; /* Premium Green */
+            text-shadow: 0 0 15px rgba(16, 185, 129, 0.7);
+        }
+
+        .color-small {
+            color: #ef4444; /* Premium Red */
+            text-shadow: 0 0 15px rgba(239, 68, 68, 0.7);
+        }
+
+        /* Continuous Smooth Pop Animation */
+        @keyframes popIn {
+            0% { transform: scale(0.8); opacity: 0; }
+            50% { transform: scale(1.1); }
+            100% { transform: scale(1); opacity: 1; }
+        }
+
+        .animate-pred {
+            animation: popIn 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+        }
+
+        @keyframes textPulse {
+            0% { opacity: 0.6; }
+            100% { opacity: 1; }
+        }
+
+        /* Colorful Scanner Line Effect (Upor theke nich lomba vabe) */
+        #scanner-line {
+            display: none;
+            position: absolute;
+            left: 0;
+            width: 100%;
+            height: 4px;
+            background: linear-gradient(90deg, transparent, #3b82f6, #8b5cf6, #ec4899, #3b82f6, transparent);
+            box-shadow: 0 0 12px 3px rgba(139, 92, 246, 0.8);
+            z-index: 3;
+            animation: scanMove 1.2s linear infinite;
+        }
+
+        @keyframes scanMove {
+            0% { top: 0%; }
+            50% { top: 100%; }
+            100% { top: 0%; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- 1. LOGIN SCREEN -->
+    <div id="login-screen">
+        <div class="login-card">
+            <h2>BLCC COMMUNITY</h2>
+            <p>AI PREDICTION BOT</p>
+            <div class="input-group">
+                <input type="password" id="password-input" placeholder="ENTER ACCESS PASSWORD" autocomplete="off">
+            </div>
+            <button class="login-btn" onclick="checkPassword()">LOGIN SYSTEM</button>
+            <div class="error-msg" id="error-message">❌ Wrong Password! Access Denied.</div>
+        </div>
+    </div>
+
+    <!-- 2. GAME BACKGROUND -->
+    <div id="game-container">
+        <iframe src="https://deshclub2.com/#/register?invitationCode=65241158612" id="game-frame"></iframe>
+    </div>
+
+    <!-- 3. FLOATING OVERLAY PANEL -->
+    <div id="floating-panel">
+        <div class="panel-header" id="panel-header">BLCC AI BOT ⚙️</div>
+        <div class="panel-body">
+            <div class="timer-box">Time: <span id="timer">30s</span></div>
+            <div class="pred-title">Prediction</div>
+            <div id="prediction-container">
+                <div id="scanner-line"></div>
+                <div id="prediction-text">---</div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Password verification
+        function checkPassword() {
+            const input = document.getElementById('password-input').value;
+            const errorMsg = document.getElementById('error-message');
+            
+            if (input === "JISAN_VIP_BOT") {
+                document.getElementById('login-screen').style.display = 'none';
+                document.getElementById('game-container').style.display = 'block';
+                document.getElementById('floating-panel').style.display = 'block';
+                startSyncTimer();
+            } else {
+                errorMsg.style.display = 'block';
+            }
+        }
+
+        // Advanced Trend Pattern Logic
+        const patterns = [
+            "BIG", "BIG", "BIG",                       
+            "SMALL", "SMALL", "SMALL",                 
+            "BIG", "BIG",                              
+            "SMALL", "SMALL", "SMALL",                 
+            "BIG", "BIG", "BIG", "BIG", "BIG",         
+            "SMALL", "SMALL", "SMALL", "SMALL", "SMALL", 
+            "BIG", "BIG", "BIG",                       
+            "SMALL", "SMALL",                          
+            "BIG", "SMALL",                            
+            "BIG", "BIG", "BIG", "BIG",                
+            "SMALL", "SMALL", "SMALL", "SMALL"         
+        ];
+
+        let currentPeriodId = -1;
+        let isScanState = false;
+
+        function startSyncTimer() {
+            setInterval(() => {
+                const now = new Date();
+                const currentSeconds = now.getSeconds();
+                const currentMinutes = now.getMinutes();
+                
+                // 30s Countdown
+                let remainingTime = 30 - (currentSeconds % 30);
+                document.getElementById('timer').innerText = remainingTime + "s";
+
+                // Unique ID for every 30-second block
+                let blockId = (currentMinutes * 2) + (currentSeconds >= 30 ? 1 : 0);
+
+                const predEl = document.getElementById('prediction-text');
+                const scanner = document.getElementById('scanner-line');
+
+                // FIX: 30, 29, 28 (Exactly 3 seconds) -> Show SCANNING
+                if (remainingTime >= 28 && remainingTime <= 30) {
+                    if (!isScanState || blockId !== currentPeriodId) {
+                        isScanState = true;
+                        currentPeriodId = blockId;
+                        
+                        // Activate Scanning State
+                        scanner.style.display = 'block';
+                        predEl.innerText = "SCANNING...";
+                        predEl.className = "scanning-text";
+                    }
+                } 
+                // 27 down to 1 -> Show final strict Prediction
+                else {
+                    if (isScanState || predEl.innerText === "---" || predEl.innerText === "SCANNING...") {
+                        isScanState = false; 
+                        scanner.style.display = 'none';
+                        updatePrediction(blockId);
+                    }
+                }
+            }, 200);
+        }
+
+        function updatePrediction(indexSeed) {
+            const predEl = document.getElementById('prediction-text');
+            const finalResult = patterns[indexSeed % patterns.length];
+
+            // Reset CSS classes to fire animation fresh
+            predEl.className = ""; 
+            void predEl.offsetWidth; 
+
+            predEl.innerText = finalResult;
+
+            if (finalResult === "BIG") {
+                predEl.classList.add('color-big', 'animate-pred');
+            } else {
+                predEl.classList.add('color-small', 'animate-pred');
+            }
+        }
+
+        // Premium Drag & Drop Layout Handler
+        const panel = document.getElementById('floating-panel');
+        const header = document.getElementById('panel-header');
+
+        let isDragging = false;
+        let startX, startY, initialX, initialY;
+
+        header.addEventListener('mousedown', dragStart);
+        document.addEventListener('mousemove', dragMove);
+        document.addEventListener('mouseup', dragEnd);
+
+        header.addEventListener('touchstart', dragStart, { passive: false });
+        document.addEventListener('touchmove', dragMove, { passive: false });
+        document.addEventListener('touchend', dragEnd);
+
+        function dragStart(e) {
+            isDragging = true;
+            const clientX = e.type === 'touchstart' ? e.touches[0].clientX : e.clientX;
+            const clientY = e.type === 'touchstart' ? e.touches[0].clientY : e.clientY;
+
+            startX = clientX;
+            startY = clientY;
+            initialX = panel.offsetLeft;
+            initialY = panel.offsetTop;
+
+            if (e.type === 'touchstart') e.preventDefault();
+        }
+
+        function dragMove(e) {
+            if (!isDragging) return;
+
+            const clientX = e.type === 'touchmove' ? e.touches[0].clientX : e.clientX;
+            const clientY = e.type === 'touchmove' ? e.touches[0].clientY : e.clientY;
+
+            const dx = clientX - startX;
+            const dy = clientY - startY;
+
+            let newX = initialX + dx;
+            let newY = initialY + dy;
+
+            const maxW = window.innerWidth - panel.offsetWidth;
+            const maxH = window.innerHeight - panel.offsetHeight;
+
+            if (newX < 0) newX = 0;
+            if (newX > maxW) newX = maxW;
+            if (newY < 0) newY = 0;
+            if (newY > maxH) newY = maxH;
+
+            panel.style.left = newX + 'px';
+            panel.style.top = newY + 'px';
+        }
+
+        function dragEnd() {
+            isDragging = false;
+        }
+    </script>
+</body>
+</html>
